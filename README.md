@@ -33,7 +33,7 @@ Connect with me on <a href="https://www.linkedin.com/in/ammett/"><img src="https
 * [🛡️ Network Security & Policies](#️-network-security--policies)
 * [🗺️ DNS & Service Discovery](#️-dns--service-discovery)
 * [📦 CNI & Dataplane](#-cni--dataplane)
-* [🤔 What happens when a public user hits a Gateway (or Ingress)?](#-what-happens-when-a-public-user-hits-a-gateway-or-ingress)
+* [🤔 What happens when a public user hits a Gateway or Ingress?](#-what-happens-when-a-public-user-hits-a-gateway-or-ingress)
 * [🤖 AI & High-Performance Networking](#-ai--high-performance-networking)
 * [🛠️ Tools & Diagnostics](#️-tools--diagnostics)
 * [📖 GKE Must Read Networking Documentation](#-gke-must-read-networking-documentation)
@@ -103,7 +103,8 @@ Before diving into Kubernetes, it helps to understand the core concepts that mak
 * **[Persistent Pod IPs](https://docs.cloud.google.com/kubernetes-engine/docs/concepts/about-persistent-ip-addresses-for-gke-pods)**: Allows `StatefulSet` pods to retain their exact IP across restarts. Uses config "Reaction Modes" to safely move IPs based on health.
 * **[Multi-Networking (Multi-Network Pods)](https://docs.cloud.google.com/kubernetes-engine/docs/concepts/about-multinetwork-support-for-pods)**: Attaches a single Pod to multiple VPC networks simultaneously using Layer 3 secondary ranges, direct `netdevice` NIC passthrough, or high-speed `DPDK` interfaces.
 * **[Single-Stack IPv6](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/single-stack-ipv6)**: Runs clusters purely on IPv6 without IPv4 or alias IP ranges, allocating Pod IPs directly from a natively routable node subrange (with BYOIPv6 support).
-- **[Egress NAT Policy](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/egress-nat-policy-ip-masq-autopilot)**: Autopilot CRD (`EgressNATPolicy`) for configuring `NoSNAT` CIDR destinations so outbound traffic preserves source Pod IPs without directly editing `ip-masq-agent` ConfigMaps.
+* **[Egress NAT Policy](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/egress-nat-policy-ip-masq-autopilot)**: Autopilot CRD (`EgressNATPolicy`) for configuring `NoSNAT` CIDR destinations so outbound traffic preserves source Pod IPs without directly editing `ip-masq-agent` ConfigMaps.
+* **[GKE Granular NAT](https://docs.cloud.google.com/kubernetes-engine/docs/concepts/about-granular-nat)**: Assigns dedicated Public or Private NAT egress source IPs at the namespace level using `CloudNATGateway` and `TrafficSelector` CRDs—eliminating custom egress proxy Pods.
 
 ### 🔌 Services & Load Balancing
 
@@ -141,8 +142,8 @@ Before diving into Kubernetes, it helps to understand the core concepts that mak
 ### 🗺️ DNS & Service Discovery
 
 * **[kube-dns / CoreDNS](https://kubernetes.io/docs/tasks/administer-cluster/dns-custom-nameservers/#introduction)**: Built-in DNS. Resolves names (e.g., `my-service.my-ns.svc.cluster.local`) to ClusterIPs.
-* **[NodeLocal DNSCache](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/nodelocal-dns-cache)**: Runs a cache on each node to reduce latency and CoreDNS load. (Default on Standard GKE).
-* **[Cloud DNS for GKE](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/cloud-dns)**: Replaces in-cluster CoreDNS with managed Google Cloud DNS for better scalability.
+* **[NodeLocal DNSCache](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/nodelocal-dns-cache)**: Runs a cache on each node to reduce latency and `kube-dns` load. (Default on Autopilot and Standard 1.34+).
+* **[Cloud DNS for GKE](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/cloud-dns)**: Replaces in-cluster `kube-dns` (and is the default on Autopilot) with managed Google Cloud DNS for better scalability.
 * **[Service Directory](https://docs.cloud.google.com/service-directory/docs/sd-gke-overview)**: Registers K8s services for discovery by other Google Cloud resources (VMs, Cloud Run).
 
 ### 📦 CNI & Dataplane
@@ -178,9 +179,10 @@ Before diving into Kubernetes, it helps to understand the core concepts that mak
 * **[Managed DRANET](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/allocate-network-resources-dra)**: A managed GKE network driver utilizing the Kubernetes Dynamic Resource Allocation (DRA) API. It allows Pods running demanding GPU or TPU workloads to dynamically request and claim dedicated, high-performance network interfaces.
 * **[ResourceClaims](https://docs.cloud.google.com/kubernetes-engine/docs/concepts/about-dynamic-resource-allocation#resourceclaim-vs-resourceclaimtemplate)**: K8s API for requesting specific hardware allocations, capacity, or device partitions.
 * **[GKE Inference Gateway](https://docs.cloud.google.com/kubernetes-engine/docs/concepts/about-gke-inference-gateway)**: Gateway API extension for LLMs. Uses Prefix-Cache Aware Routing to send requests to servers with cached prompt contexts.
-* **Endpoint Picker**: Monitors KV-cache and pending queues to route traffic to the most efficient model server.
-* **Inference Metrics**: Focuses on Time to First Token (latency) and Tokens per Second (throughput).
+  * **Endpoint Picker**: Monitors KV-cache and pending queues to route traffic to the most efficient model server.
+  * **Inference Metrics**: Focuses on Time to First Token (latency) and Tokens per Second (throughput).
 * **[Multi-Cluster Inference Gateway](https://docs.cloud.google.com/kubernetes-engine/docs/concepts/about-multi-cluster-inference-gateway)**: Centralizes LLM traffic routing from a config cluster to exported `InferencePool` backends (`GCPInferencePoolImport`) across multiple target GKE clusters using fleet-wide KV-cache metrics.
+* **[Agent Gateway for GKE](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/gateways/gke-overview)**: Centralized management layer (including [Ambient L7](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/ambient-agent-gateway)) to route, secure, and govern north-south and east-west traffic between AI agents and MCP servers.
 * **[gVNIC](https://cloud.google.com/compute/docs/networking/using-gvnic)**: Google Virtual NIC, required for high-performance VMs.
 
 
